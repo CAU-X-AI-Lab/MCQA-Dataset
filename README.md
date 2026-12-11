@@ -1,68 +1,9 @@
 <h1 align="center">MCQA | Multi-Constraint Question Answering</h1>
 
 MCQA is a benchmark for evaluating retrieval-augmented generation (RAG) on factual questions with explicit conditions. It pairs questions and reference answers with structured evidence so that researchers can inspect which conditions are supported when a system returns an answer.
-
 For example, after replacing a retriever, a team can check whether the same answer is still supported by evidence for every requested condition.
 
-<p align="center"><a href="#download-the-data">Download</a> · <a href="#quickstart">Quickstart</a> · <a href="#data-layout-and-evidence">Data layout</a> · <a href="#evaluation-protocol">Evaluation</a> · <a href="#results">Results</a> · <a href="#construction-and-generation-code">Construction &amp; prompts</a> · <a href="#license-and-sources">License</a></p>
-
-## Dataset overview
-
-MCQA contains **283,289 question–answer pairs across 20 domains**. Each query is written in either Chinese or English.
-
-<div align="center">
-<table align="center">
-  <thead>
-    <tr><th align="left">Subset</th><th align="left">Knowledge source</th><th align="center">Language</th><th align="center">QA rows</th><th align="center">GraphML files</th><th align="center">TXT files</th></tr>
-  </thead>
-  <tbody>
-    <tr><td align="left">FB</td><td align="left">FB15K-237</td><td align="center">English</td><td align="center">176,972</td><td align="center">90,972</td><td align="center">90,972</td></tr>
-    <tr><td align="left">CM</td><td align="left">CPubMed-KG</td><td align="center">Chinese</td><td align="center">93,871</td><td align="center">33,871</td><td align="center">30,000</td></tr>
-    <tr><td align="left">UD</td><td align="left">UD-KG, derived from UltraDomain</td><td align="center">English</td><td align="center">12,446</td><td align="center">13,322</td><td align="center">13,322</td></tr>
-    <tr><td align="left"><strong>Total</strong></td><td align="left"></td><td align="center"></td><td align="center"><strong>283,289</strong></td><td align="center"><strong>138,165</strong></td><td align="center"><strong>134,294</strong></td></tr>
-  </tbody>
-</table>
-</div>
-
-The file columns count physical assets. Multiple questions can reference the same file. An audit of the three reference ZIPs resolved GraphML paths for all **283,289** rows and TXT paths for **279,418** rows. The **3,871** remaining rows are CM complementary-structure questions with GraphML and no packaged TXT, even though their CSV rows contain text filenames.
-
-### Subset and domain distribution
-
-<p align="center">
-  <img src="docs/assets/mcqa_domain_distribution.png" alt="Question counts for the FB, CM, and UD subsets and for the domains within UD" width="530">
-</p>
-
-<p align="center"><em>(a) Total questions in each of the three subsets. (b) Question counts for the 18 domains within UD.</em></p>
-
-### Structural patterns
-
-<div align="center">
-<table align="center">
-  <thead>
-    <tr><th align="left">Pattern</th><th align="center">QA rows</th><th align="left">What it represents</th></tr>
-  </thead>
-  <tbody>
-    <tr><td align="left"><code>bridge_star</code></td><td align="center">270,304</td><td align="left">Shared conditions support plausible competing entities. Target-specific conditions distinguish the reference entity.</td></tr>
-    <tr><td align="left"><code>single_edge</code></td><td align="center">2,972</td><td align="left">One factual relation, used as an atomic retrieval case.</td></tr>
-    <tr><td align="left"><code>path_4</code></td><td align="center">3,000</td><td align="left">An ordered chain of relations.</td></tr>
-    <tr><td align="left"><code>star_1hop</code></td><td align="center">3,000</td><td align="left">Several direct conditions around a common center.</td></tr>
-    <tr><td align="left"><code>star_2hop</code></td><td align="center">2,094</td><td align="left">Conditions on branches that reach beyond the center's immediate neighbors.</td></tr>
-    <tr><td align="left"><code>cycle</code></td><td align="center">1,919</td><td align="left">Conditions expressed as a closed relational chain.</td></tr>
-  </tbody>
-</table>
-</div>
-
-<p align="center">
-  <img src="docs/assets/mcqa_structure_examples.png" alt="Six structures: single edge, path, one-hop star, two-hop star, cycle, and Bridge Star" width="550">
-</p>
-
-<p align="center"><em>Red arrows mark the target nodes. In Bridge Star, the other blue core represents a competing entity.</em></p>
-
-<p align="center">
-  <img src="docs/assets/bridge_star_example.png" alt="Illustrative Bridge Star graph with shared and core-specific neighbors" width="430">
-</p>
-
-<p align="center"><em>Bridge Star construction illustration. The quickstart uses a separate example from the released FB subset.</em></p>
+<p align="center"><a href="#download-the-data">Download</a> · <a href="#quickstart">Quickstart</a> · <a href="#dataset-overview">Dataset</a> · <a href="#evaluation-protocol">Evaluation</a> · <a href="#results">Results</a> · <a href="#construction-and-generation-code">Construction &amp; prompts</a> · <a href="#license-and-sources">License</a></p>
 
 ## Download the data
 
@@ -127,6 +68,64 @@ print("GraphML reference:", row["evidence_graphml"])
 
 In the FB archive, this row is in `MCQA-Dataset/data/FB/bridge_star/queries/queries.csv`. Its reference graph is under `MCQA-Dataset/data/FB/bridge_star/evidence/evidence/subgraphs_batch_001_textual_subgraph_0013.graphml`. The graph links the reference country to the requested government form, UN membership, and the two Olympic events. It also contains contextual relations. The sample CSV can be read independently, and the full ZIP supplies the GraphML and text referenced by the row.
 
+## Dataset overview
+
+MCQA contains **283,289 question–answer pairs across 20 domains**. Each query is written in either Chinese or English.
+
+<div align="center">
+<table align="center">
+  <thead>
+    <tr><th align="left">Subset</th><th align="left">Knowledge source</th><th align="center">Language</th><th align="center">QA rows</th><th align="center">GraphML files</th><th align="center">TXT files</th></tr>
+  </thead>
+  <tbody>
+    <tr><td align="left">FB</td><td align="left">FB15K-237</td><td align="center">English</td><td align="center">176,972</td><td align="center">90,972</td><td align="center">90,972</td></tr>
+    <tr><td align="left">CM</td><td align="left">CPubMed-KG</td><td align="center">Chinese</td><td align="center">93,871</td><td align="center">33,871</td><td align="center">30,000</td></tr>
+    <tr><td align="left">UD</td><td align="left">UD-KG, derived from UltraDomain</td><td align="center">English</td><td align="center">12,446</td><td align="center">13,322</td><td align="center">13,322</td></tr>
+    <tr><td align="left"><strong>Total</strong></td><td align="left"></td><td align="center"></td><td align="center"><strong>283,289</strong></td><td align="center"><strong>138,165</strong></td><td align="center"><strong>134,294</strong></td></tr>
+  </tbody>
+</table>
+</div>
+
+The file columns count physical assets. Multiple questions can reference the same file. An audit of the three reference ZIPs resolved GraphML paths for all **283,289** rows and TXT paths for **279,418** rows. The **3,871** remaining rows are CM complementary-structure questions with GraphML and no packaged TXT, even though their CSV rows contain text filenames.
+
+<details>
+<summary>Show subset and domain counts</summary>
+
+<p align="center">
+  <a href="docs/assets/mcqa_domain_distribution.png"><img src="docs/assets/mcqa_domain_distribution.png" alt="Question counts for the FB, CM, and UD subsets and for the domains within UD" width="500"></a>
+  <br><em>The upper panel compares FB, CM, and UD. The lower panel breaks down the 18 domains within UD.</em>
+</p>
+
+</details>
+
+### Structural patterns
+
+<div align="center">
+<table align="center">
+  <thead>
+    <tr><th align="left">Pattern</th><th align="center">QA rows</th><th align="left">What it represents</th></tr>
+  </thead>
+  <tbody>
+    <tr><td align="left"><code>bridge_star</code></td><td align="center">270,304</td><td align="left">Shared conditions support plausible competing entities. Target-specific conditions distinguish the reference entity.</td></tr>
+    <tr><td align="left"><code>single_edge</code></td><td align="center">2,972</td><td align="left">One factual relation, used as an atomic retrieval case.</td></tr>
+    <tr><td align="left"><code>path_4</code></td><td align="center">3,000</td><td align="left">An ordered chain of relations.</td></tr>
+    <tr><td align="left"><code>star_1hop</code></td><td align="center">3,000</td><td align="left">Several direct conditions around a common center.</td></tr>
+    <tr><td align="left"><code>star_2hop</code></td><td align="center">2,094</td><td align="left">Conditions on branches that reach beyond the center's immediate neighbors.</td></tr>
+    <tr><td align="left"><code>cycle</code></td><td align="center">1,919</td><td align="left">Conditions expressed as a closed relational chain.</td></tr>
+  </tbody>
+</table>
+</div>
+
+<details>
+<summary>Show the six graph patterns</summary>
+
+<p align="center">
+  <a href="docs/assets/mcqa_structure_examples.png"><img src="docs/assets/mcqa_structure_examples.png" alt="Six structures: single edge, path, one-hop star, two-hop star, cycle, and Bridge Star" width="490"></a>
+  <br><em>Red arrows mark the answer targets. The Bridge Star panel shows two cores that share neighbors.</em>
+</p>
+
+</details>
+
 ## Data layout and evidence
 
 ```text
@@ -144,8 +143,8 @@ Evidence references are basenames or relative suffixes scoped to the correspondi
 
 1. Give each system the natural-language question and let it retrieve from the full knowledge source for that subset.
 2. Keep the reference answer, per-query evidence, construction label, and query-to-evidence mapping on the evaluation side. Use these artifacts to diagnose misses after inference.
-3. Report the tested sources, matching rule, generator, retrieval unit and budget, and sampled IDs. The top-k baselines in the reported protocol use five results in their respective retrieval units. MC-RAG retrieves structurally compatible subgraphs using its own matching procedure.
-4. Report answer matching and explanation scores separately. The paper reports Hit@1 against the designated reference and Emp.S, a composite of explanation coherence and constraint coverage.
+3. Report the tested sources, answer-matching rule, generator, retrieval units and budgets, and sampled IDs. The main comparison sets k=5 for top-k systems using their respective retrieval units. MC-RAG uses structural subgraph matching.
+4. Report answer matching and explanation scores separately. Hit@1 compares the returned answer against the designated reference. Emp.S combines explanation coherence and constraint coverage.
 
 MCQA has no official training or development split. Bridge Star accounts for **95.42%** of the questions, and MC-RAG's representation aligns with the graph construction. All CM questions are Chinese and the FB and UD questions are English. Differences across these subsets reflect multiple factors, including source and language.
 
@@ -155,7 +154,7 @@ A stratified human audit of **2,000** questions reported **98.2%** answerability
 
 ### Main benchmark
 
-The current resource-track manuscript reports the following Hit@1 scores for the retrieval systems in its main comparison. Each column uses its own source subset.
+Hit@1 is reported separately for the FB, CM, and UD subsets. Each system retrieves from the knowledge source associated with the subset.
 
 <div align="center">
 <table align="center">
@@ -178,7 +177,7 @@ Answer matching and explanation scoring can distinguish different behaviors. On 
 <details>
 <summary>Human validation and answer uniqueness</summary>
 
-The 2,000-query audit also reports 4.65/5 fluency, 1.8% ambiguity, and Fleiss' κ of 0.81. Answer uniqueness ratio (AUR) is measured separately against the source graph. The resource-track manuscript reports these rates by explicit constraint group.
+The 2,000-query audit also reports 4.65/5 fluency, 1.8% ambiguity, and Fleiss' κ of 0.81. Answer uniqueness ratio (AUR) is measured separately against the source graph. The table groups samples by the number of explicit constraints in the question.
 
 <div align="center">
 <table align="center">
@@ -195,7 +194,7 @@ The 2,000-query audit also reports 4.65/5 fluency, 1.8% ambiguity, and Fleiss' �
 
 ### Candidate-controlled evaluation
 
-The paper uses **500 additional CM Bridge Star queries**, with 100 at each constraint level. Each query has one target-specific condition and the remaining conditions are shared. A candidate is a same-type entity that satisfies the applied conditions in the full source graph. The candidate-count row uses all conditions in the question. All method rows show Hit@1.
+This evaluation uses **500 additional CM Bridge Star queries**, with 100 at each constraint level. Each query has one target-specific condition and the remaining conditions are shared. A candidate is a same-type entity that satisfies the applied conditions in the full source graph. The candidate-count row uses all conditions in the question. All method rows show Hit@1.
 
 <div align="center">
 <table align="center">
@@ -215,9 +214,9 @@ The paper uses **500 additional CM Bridge Star queries**, with 100 at each const
 </div>
 
 <details>
-<summary>Candidate counts under partial constraints (NeurIPS 2026 author response)</summary>
+<summary>Candidate counts under partial constraints</summary>
 
-For each question, the authors averaged candidate counts across all subsets of a given size, then averaged over the 100 questions in the group. The rightmost populated cell in each row recovers the full-condition count above.
+For each question, average the candidate counts across all condition subsets of a given size, then average over the 100 questions in the group. The rightmost populated cell of each row gives the count after applying all conditions.
 
 <div align="center">
 <table align="center">
@@ -236,14 +235,14 @@ For each question, the authors averaged candidate counts across all subsets of a
 
 </details>
 
-### Supplementary results from the NeurIPS 2026 author responses
+### Robustness, efficiency, and external evaluation
 
-These tables retain their original settings. The author responses used the method name SgM-RAG. The comparisons below refer to their named samples, model configurations, and tasks.
+Each comparison uses the sample and settings described in its section. SgM-RAG is the method label used in these runs.
 
 <details>
 <summary>Generator and retrieval-budget sensitivity on sampled MCQA queries</summary>
 
-On a 1,000-query MCQA sample, the authors froze each method's retrieved evidence and prompt and varied the generator. Entries report Hit@1.
+This evaluation holds each method's retrieved evidence and prompt fixed on 1,000 MCQA queries and varies the generator. Entries report Hit@1.
 
 <div align="center">
 <table align="center">
@@ -259,7 +258,7 @@ On a 1,000-query MCQA sample, the authors froze each method's retrieved evidence
 </table>
 </div>
 
-On the same sample with GPT-5.1, the authors varied the retrieval budget for top-k systems. Entries report Hit@1.
+A second comparison varies k for top-k systems on the same 1,000 queries with GPT-5.1. Entries report Hit@1.
 
 <div align="center">
 <table align="center">
@@ -281,7 +280,7 @@ On the same sample with GPT-5.1, the authors varied the retrieval budget for top
 <details>
 <summary>Structural perturbations and structure-aware baselines</summary>
 
-On a 1,000-query sample, the authors applied graph-structure perturbations at three graph edit distances (GED). The table reports Hit@1 in the resulting conditions. The comparison measures robustness under perturbation.
+This test perturbs graph structures on 1,000 queries at three graph edit distances (GED). Hit@1 measures answer matching under each perturbation level.
 
 <div align="center">
 <table align="center">
@@ -303,7 +302,7 @@ On a 1,000-query sample, the authors applied graph-structure perturbations at th
 <details>
 <summary>Low-frequency domains</summary>
 
-The author response reported Hit@1 on the following five low-frequency domains. Counts in parentheses are from that analysis.
+This comparison reports Hit@1 on five low-frequency domains. Parentheses give the number of questions evaluated for each domain.
 
 <div align="center">
 <table align="center">
@@ -326,7 +325,7 @@ The author response reported Hit@1 on the following five low-frequency domains. 
 <details>
 <summary>Online latency, offline indexing, and an external benchmark</summary>
 
-The author response's online times cover query parsing, retrieval, any subgraph assembly, and answer generation. The values reflect that run's environment.
+Online latency includes query parsing, retrieval, any subgraph assembly, and answer generation. Times depend on the environment and method configuration.
 
 <div align="center">
 <table align="center">
@@ -363,7 +362,7 @@ The corresponding offline indexing measurements are in hours.
 </table>
 </div>
 
-The author response also evaluated Natural Questions using its own external-task setup. This comparison concerns behavior outside MCQA.
+The Natural Questions comparison uses an external dataset and its own evaluation setup.
 
 <div align="center">
 <table align="center">
@@ -385,14 +384,19 @@ The author response also evaluated Natural Questions using its own external-task
 
 The pipeline selects a source subgraph, hides a target entity, derives visible conditions from graph relations, and generates a natural-language question grounded in the selected evidence. In Bridge Star examples, shared conditions support more than one plausible core entity before the target-specific conditions are applied.
 
+<p align="center">
+  <a href="docs/assets/bridge_star_example.png"><img src="docs/assets/bridge_star_example.png" alt="Illustrative Bridge Star graph with shared and core-specific neighbors" width="365"></a>
+  <br><em>Shared neighbors make both cores plausible. Core-specific neighbors help distinguish them.</em>
+</p>
+
 The repository provides existing generation scripts for [CM](scripts/generation/generate_cm_multi_structure_qa.py), [FB](scripts/generation/generate_fb_multi_structure_qa.py), and [UD](scripts/generation/generate_ud_multi_structure_qa.py). They are a starting point for inspecting the implementation and its prompt logic.
 
 ### Query construction prompts
 
-The templates below are based on the construction prompts described in the NeurIPS 2026 submission, Appendix A.2–A.3 (Tables 11–12), and the accompanying author-prepared prompt notes. The reference answer is available during dataset construction and is kept out of the generated question. The one-answer rule is a construction objective. Measured answer uniqueness is reported separately above.
+Start with the subgraph extraction prompt to select evidence and a target entity. Use the general question template for any pattern or the specialized template for Bridge Star. Replace the placeholders with the example's data. Supply the reference answer during construction and keep it out of the generated question. Answer uniqueness is a construction objective.
 
 <details>
-<summary>Extract a structure-grounded evidence subgraph (Appendix A.2)</summary>
+<summary>Extract a structure-grounded evidence subgraph</summary>
 
 ```text
 Graph: G = (V, E)
@@ -471,7 +475,7 @@ For each accepted subgraph, return JSON only:
 </details>
 
 <details>
-<summary>Generate a natural-language question (Appendix A.3)</summary>
+<summary>Generate a natural-language question</summary>
 
 ```text
 You are a natural-language QA construction assistant.
@@ -526,7 +530,7 @@ Output format:
 </details>
 
 <details>
-<summary>Generate a Bridge Star question with shared and distinguishing conditions (Appendix A.3 variant)</summary>
+<summary>Generate a Bridge Star question</summary>
 
 ```text
 Generate one fluent question from a Bridge-Star evidence subgraph.
