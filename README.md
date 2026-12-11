@@ -19,6 +19,12 @@ MCQA contains **283,289 question–answer pairs across 20 domains**. Each query 
 
 The file columns count physical assets. Multiple questions can reference the same file. An audit of the three reference ZIPs resolved GraphML paths for all **283,289** rows and TXT paths for **279,418** rows. The **3,871** remaining rows are CM complementary-structure questions with GraphML and no packaged TXT, even though their CSV rows contain text filenames.
 
+### Subset and domain distribution
+
+![Question counts for the FB, CM, and UD subsets and for the domains within UD](docs/assets/mcqa_domain_distribution.png)
+
+*(a) Total questions in each of the three subsets. (b) Question counts for the 18 domains within UD.*
+
 ### Structural patterns
 
 | Pattern | QA rows | What it represents |
@@ -29,6 +35,10 @@ The file columns count physical assets. Multiple questions can reference the sam
 | `star_1hop` | 3,000 | Several direct conditions around a common center. |
 | `star_2hop` | 2,094 | Conditions on branches that reach beyond the center's immediate neighbors. |
 | `cycle` | 1,919 | Conditions expressed as a closed relational chain. |
+
+![Six structures: single edge, path, one-hop star, two-hop star, cycle, and Bridge Star](docs/assets/mcqa_structure_examples.png)
+
+*Red arrows mark the target nodes. Green nodes represent context. The other blue core in the Bridge Star panel represents the competing entity.*
 
 ![Illustrative Bridge Star graph with shared and core-specific neighbors](docs/assets/bridge_star_example.png)
 
