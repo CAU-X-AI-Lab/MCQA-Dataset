@@ -1,58 +1,85 @@
-# MCQA | Multi-Constraint Question Answering
+<h1 align="center">MCQA | Multi-Constraint Question Answering</h1>
 
 MCQA is a benchmark for evaluating retrieval-augmented generation (RAG) on factual questions with explicit conditions. It pairs questions and reference answers with structured evidence so that researchers can inspect which conditions are supported when a system returns an answer.
 
 For example, after replacing a retriever, a team can check whether the same answer is still supported by evidence for every requested condition.
 
-[Download](#download-the-data) · [Quickstart](#quickstart) · [Data layout](#data-layout-and-evidence) · [Evaluation](#evaluation-protocol) · [Results](#results) · [Construction](#construction-and-generation-code) · [License](#license-and-sources)
+<p align="center"><a href="#download-the-data">Download</a> · <a href="#quickstart">Quickstart</a> · <a href="#data-layout-and-evidence">Data layout</a> · <a href="#evaluation-protocol">Evaluation</a> · <a href="#results">Results</a> · <a href="#construction-and-generation-code">Construction</a> · <a href="#license-and-sources">License</a></p>
 
 ## Dataset overview
 
 MCQA contains **283,289 question–answer pairs across 20 domains**. Each query is written in either Chinese or English.
 
-| Subset | Knowledge source | Language | QA rows | GraphML files | TXT files |
-| --- | --- | --- | ---: | ---: | ---: |
-| FB | FB15K-237 | English | 176,972 | 90,972 | 90,972 |
-| CM | CPubMed-KG | Chinese | 93,871 | 33,871 | 30,000 |
-| UD | UD-KG, derived from UltraDomain | English | 12,446 | 13,322 | 13,322 |
-| **Total** | | | **283,289** | **138,165** | **134,294** |
+<div align="center">
+<table align="center">
+  <thead>
+    <tr><th align="left">Subset</th><th align="left">Knowledge source</th><th align="center">Language</th><th align="center">QA rows</th><th align="center">GraphML files</th><th align="center">TXT files</th></tr>
+  </thead>
+  <tbody>
+    <tr><td align="left">FB</td><td align="left">FB15K-237</td><td align="center">English</td><td align="center">176,972</td><td align="center">90,972</td><td align="center">90,972</td></tr>
+    <tr><td align="left">CM</td><td align="left">CPubMed-KG</td><td align="center">Chinese</td><td align="center">93,871</td><td align="center">33,871</td><td align="center">30,000</td></tr>
+    <tr><td align="left">UD</td><td align="left">UD-KG, derived from UltraDomain</td><td align="center">English</td><td align="center">12,446</td><td align="center">13,322</td><td align="center">13,322</td></tr>
+    <tr><td align="left"><strong>Total</strong></td><td align="left"></td><td align="center"></td><td align="center"><strong>283,289</strong></td><td align="center"><strong>138,165</strong></td><td align="center"><strong>134,294</strong></td></tr>
+  </tbody>
+</table>
+</div>
 
 The file columns count physical assets. Multiple questions can reference the same file. An audit of the three reference ZIPs resolved GraphML paths for all **283,289** rows and TXT paths for **279,418** rows. The **3,871** remaining rows are CM complementary-structure questions with GraphML and no packaged TXT, even though their CSV rows contain text filenames.
 
 ### Subset and domain distribution
 
-![Question counts for the FB, CM, and UD subsets and for the domains within UD](docs/assets/mcqa_domain_distribution.png)
+<p align="center">
+  <img src="docs/assets/mcqa_domain_distribution.png" alt="Question counts for the FB, CM, and UD subsets and for the domains within UD" width="650">
+</p>
 
-*(a) Total questions in each of the three subsets. (b) Question counts for the 18 domains within UD.*
+<p align="center"><em>(a) Total questions in each of the three subsets. (b) Question counts for the 18 domains within UD.</em></p>
 
 ### Structural patterns
 
-| Pattern | QA rows | What it represents |
-| --- | ---: | --- |
-| `bridge_star` | 270,304 | Shared conditions support plausible competing entities. Target-specific conditions distinguish the reference entity. |
-| `single_edge` | 2,972 | One factual relation, used as an atomic retrieval case. |
-| `path_4` | 3,000 | An ordered chain of relations. |
-| `star_1hop` | 3,000 | Several direct conditions around a common center. |
-| `star_2hop` | 2,094 | Conditions on branches that reach beyond the center's immediate neighbors. |
-| `cycle` | 1,919 | Conditions expressed as a closed relational chain. |
+<div align="center">
+<table align="center">
+  <thead>
+    <tr><th align="left">Pattern</th><th align="center">QA rows</th><th align="left">What it represents</th></tr>
+  </thead>
+  <tbody>
+    <tr><td align="left"><code>bridge_star</code></td><td align="center">270,304</td><td align="left">Shared conditions support plausible competing entities. Target-specific conditions distinguish the reference entity.</td></tr>
+    <tr><td align="left"><code>single_edge</code></td><td align="center">2,972</td><td align="left">One factual relation, used as an atomic retrieval case.</td></tr>
+    <tr><td align="left"><code>path_4</code></td><td align="center">3,000</td><td align="left">An ordered chain of relations.</td></tr>
+    <tr><td align="left"><code>star_1hop</code></td><td align="center">3,000</td><td align="left">Several direct conditions around a common center.</td></tr>
+    <tr><td align="left"><code>star_2hop</code></td><td align="center">2,094</td><td align="left">Conditions on branches that reach beyond the center's immediate neighbors.</td></tr>
+    <tr><td align="left"><code>cycle</code></td><td align="center">1,919</td><td align="left">Conditions expressed as a closed relational chain.</td></tr>
+  </tbody>
+</table>
+</div>
 
-![Six structures: single edge, path, one-hop star, two-hop star, cycle, and Bridge Star](docs/assets/mcqa_structure_examples.png)
+<p align="center">
+  <img src="docs/assets/mcqa_structure_examples.png" alt="Six structures: single edge, path, one-hop star, two-hop star, cycle, and Bridge Star" width="690">
+</p>
 
-*Red arrows mark the target nodes. Green nodes represent context. The other blue core in the Bridge Star panel represents the competing entity.*
+<p align="center"><em>Red arrows mark the target nodes. In Bridge Star, the other blue core represents a competing entity.</em></p>
 
-![Illustrative Bridge Star graph with shared and core-specific neighbors](docs/assets/bridge_star_example.png)
+<p align="center">
+  <img src="docs/assets/bridge_star_example.png" alt="Illustrative Bridge Star graph with shared and core-specific neighbors" width="525">
+</p>
 
-*Bridge Star construction illustration. The quickstart uses a separate example from the released FB subset.*
+<p align="center"><em>Bridge Star construction illustration. The quickstart uses a separate example from the released FB subset.</em></p>
 
 ## Download the data
 
 Download the complete dataset from GitHub Releases using the versioned archives below.
 
-| Subset | Versioned asset | Approximate size |
-| --- | --- | ---: |
-| CM | [mcqa-cm.zip](https://github.com/CAU-X-AI-Lab/MCQA-Dataset/releases/download/v1.0.0/mcqa-cm.zip) | 66.97 MiB |
-| FB | [mcqa-fb.zip](https://github.com/CAU-X-AI-Lab/MCQA-Dataset/releases/download/v1.0.0/mcqa-fb.zip) | 162.87 MiB |
-| UD | [mcqa-ud.zip](https://github.com/CAU-X-AI-Lab/MCQA-Dataset/releases/download/v1.0.0/mcqa-ud.zip) | 95.54 MiB |
+<div align="center">
+<table align="center">
+  <thead>
+    <tr><th align="left">Subset</th><th align="center">Versioned asset</th><th align="center">Approximate size</th></tr>
+  </thead>
+  <tbody>
+    <tr><td align="left">CM</td><td align="center"><a href="https://github.com/CAU-X-AI-Lab/MCQA-Dataset/releases/download/v1.0.0/mcqa-cm.zip">mcqa-cm.zip</a></td><td align="center">66.97 MiB</td></tr>
+    <tr><td align="left">FB</td><td align="center"><a href="https://github.com/CAU-X-AI-Lab/MCQA-Dataset/releases/download/v1.0.0/mcqa-fb.zip">mcqa-fb.zip</a></td><td align="center">162.87 MiB</td></tr>
+    <tr><td align="left">UD</td><td align="center"><a href="https://github.com/CAU-X-AI-Lab/MCQA-Dataset/releases/download/v1.0.0/mcqa-ud.zip">mcqa-ud.zip</a></td><td align="center">95.54 MiB</td></tr>
+  </tbody>
+</table>
+</div>
 
 See [all releases](https://github.com/CAU-X-AI-Lab/MCQA-Dataset/releases) and the separate [source-data release entry](https://github.com/CAU-X-AI-Lab/MCQA/releases/tag/resource-data-v1). The source collection is used to build retrieval indexes. The QA archives contain per-question reference evidence for inspection and scoring.
 
@@ -130,14 +157,21 @@ A stratified human audit of **2,000** questions reported **98.2%** answerability
 
 The current resource-track manuscript reports the following Hit@1 scores for the retrieval systems in its main comparison. Each column uses its own source subset.
 
-| Method | FB | CM | UD |
-| --- | ---: | ---: | ---: |
-| NaiveRAG | 14.8% | 14.2% | 14.4% |
-| RAPTOR | 61.1% | 9.5% | 10.7% |
-| GraphRAG | 61.8% | 20.2% | 18.8% |
-| KAG | 40.8% | 30.2% | 24.8% |
-| LightRAG | 20.3% | 14.1% | 17.6% |
-| MC-RAG | 82.5% | 61.1% | 61.8% |
+<div align="center">
+<table align="center">
+  <thead>
+    <tr><th align="left">Method</th><th align="center">FB</th><th align="center">CM</th><th align="center">UD</th></tr>
+  </thead>
+  <tbody>
+    <tr><td align="left">NaiveRAG</td><td align="center">14.8%</td><td align="center">14.2%</td><td align="center">14.4%</td></tr>
+    <tr><td align="left">RAPTOR</td><td align="center">61.1%</td><td align="center">9.5%</td><td align="center">10.7%</td></tr>
+    <tr><td align="left">GraphRAG</td><td align="center">61.8%</td><td align="center">20.2%</td><td align="center">18.8%</td></tr>
+    <tr><td align="left">KAG</td><td align="center">40.8%</td><td align="center">30.2%</td><td align="center">24.8%</td></tr>
+    <tr><td align="left">LightRAG</td><td align="center">20.3%</td><td align="center">14.1%</td><td align="center">17.6%</td></tr>
+    <tr><td align="left">MC-RAG</td><td align="center">82.5%</td><td align="center">61.1%</td><td align="center">61.8%</td></tr>
+  </tbody>
+</table>
+</div>
 
 Answer matching and explanation scoring can distinguish different behaviors. On FB, RAPTOR and GraphRAG reach 61.1% and 61.8% Hit@1, with Emp.S scores of 0.13 and 1.43, respectively. Emp.S combines logical coherence (0–2) and the fraction of correctly covered constraints (0–1). Its Spearman correlation with human explanation ratings was **0.91** on a sample of **1,000** queries.
 
@@ -146,9 +180,16 @@ Answer matching and explanation scoring can distinguish different behaviors. On 
 
 The 2,000-query audit also reports 4.65/5 fluency, 1.8% ambiguity, and Fleiss' κ of 0.81. Answer uniqueness ratio (AUR) is measured separately against the source graph. The resource-track manuscript reports these rates by explicit constraint group.
 
-| Constraints | 2 | 3 | 4 | 5 | 6 |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| AUR | 96.3% | 97.5% | 97.9% | 98.8% | 99.7% |
+<div align="center">
+<table align="center">
+  <thead>
+    <tr><th align="left">Constraints</th><th align="center">2</th><th align="center">3</th><th align="center">4</th><th align="center">5</th><th align="center">6</th></tr>
+  </thead>
+  <tbody>
+    <tr><td align="left">AUR</td><td align="center">96.3%</td><td align="center">97.5%</td><td align="center">97.9%</td><td align="center">98.8%</td><td align="center">99.7%</td></tr>
+  </tbody>
+</table>
+</div>
 
 </details>
 
@@ -156,28 +197,42 @@ The 2,000-query audit also reports 4.65/5 fluency, 1.8% ambiguity, and Fleiss' �
 
 The paper uses **500 additional CM Bridge Star queries**, with 100 at each constraint level. Each query has one target-specific condition and the remaining conditions are shared. A candidate is a same-type entity that satisfies the applied conditions in the full source graph. The candidate-count row uses all conditions in the question. All method rows show Hit@1.
 
-| Measurement | 2C | 3C | 4C | 5C | 6C |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Mean candidates | 1.07 | 1.08 | 1.03 | 1.02 | 1.02 |
-| NaiveRAG | 26% | 20% | 17% | 16% | 13% |
-| RAPTOR | 31% | 31% | 30% | 30% | 29% |
-| GraphRAG | 33% | 33% | 32% | 28% | 26% |
-| KAG | 36% | 37% | 34% | 31% | 30% |
-| LightRAG | 35% | 34% | 29% | 21% | 22% |
-| MC-RAG | 70% | 67% | 68% | 63% | 63% |
+<div align="center">
+<table align="center">
+  <thead>
+    <tr><th align="left">Measurement</th><th align="center">2C</th><th align="center">3C</th><th align="center">4C</th><th align="center">5C</th><th align="center">6C</th></tr>
+  </thead>
+  <tbody>
+    <tr><td align="left">Mean candidates</td><td align="center">1.07</td><td align="center">1.08</td><td align="center">1.03</td><td align="center">1.02</td><td align="center">1.02</td></tr>
+    <tr><td align="left">NaiveRAG</td><td align="center">26%</td><td align="center">20%</td><td align="center">17%</td><td align="center">16%</td><td align="center">13%</td></tr>
+    <tr><td align="left">RAPTOR</td><td align="center">31%</td><td align="center">31%</td><td align="center">30%</td><td align="center">30%</td><td align="center">29%</td></tr>
+    <tr><td align="left">GraphRAG</td><td align="center">33%</td><td align="center">33%</td><td align="center">32%</td><td align="center">28%</td><td align="center">26%</td></tr>
+    <tr><td align="left">KAG</td><td align="center">36%</td><td align="center">37%</td><td align="center">34%</td><td align="center">31%</td><td align="center">30%</td></tr>
+    <tr><td align="left">LightRAG</td><td align="center">35%</td><td align="center">34%</td><td align="center">29%</td><td align="center">21%</td><td align="center">22%</td></tr>
+    <tr><td align="left">MC-RAG</td><td align="center">70%</td><td align="center">67%</td><td align="center">68%</td><td align="center">63%</td><td align="center">63%</td></tr>
+  </tbody>
+</table>
+</div>
 
 <details>
 <summary>Candidate counts under partial constraints (NeurIPS 2026 author response)</summary>
 
 For each question, the authors averaged candidate counts across all subsets of a given size, then averaged over the 100 questions in the group. The rightmost populated cell in each row recovers the full-condition count above.
 
-| Total conditions | Apply 1 | Apply 2 | Apply 3 | Apply 4 | Apply 5 | Apply 6 |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| 2 | 1,760.55 | 1.07 | — | — | — | — |
-| 3 | 1,593.41 | 80.25 | 1.08 | — | — | — |
-| 4 | 1,295.73 | 100.25 | 23.55 | 1.03 | — | — |
-| 5 | 1,241.16 | 93.34 | 19.95 | 2.26 | 1.02 | — |
-| 6 | 1,826.33 | 109.37 | 26.38 | 5.23 | 1.17 | 1.02 |
+<div align="center">
+<table align="center">
+  <thead>
+    <tr><th align="left">Total conditions</th><th align="center">Apply 1</th><th align="center">Apply 2</th><th align="center">Apply 3</th><th align="center">Apply 4</th><th align="center">Apply 5</th><th align="center">Apply 6</th></tr>
+  </thead>
+  <tbody>
+    <tr><td align="left">2</td><td align="center">1,760.55</td><td align="center">1.07</td><td align="center">—</td><td align="center">—</td><td align="center">—</td><td align="center">—</td></tr>
+    <tr><td align="left">3</td><td align="center">1,593.41</td><td align="center">80.25</td><td align="center">1.08</td><td align="center">—</td><td align="center">—</td><td align="center">—</td></tr>
+    <tr><td align="left">4</td><td align="center">1,295.73</td><td align="center">100.25</td><td align="center">23.55</td><td align="center">1.03</td><td align="center">—</td><td align="center">—</td></tr>
+    <tr><td align="left">5</td><td align="center">1,241.16</td><td align="center">93.34</td><td align="center">19.95</td><td align="center">2.26</td><td align="center">1.02</td><td align="center">—</td></tr>
+    <tr><td align="left">6</td><td align="center">1,826.33</td><td align="center">109.37</td><td align="center">26.38</td><td align="center">5.23</td><td align="center">1.17</td><td align="center">1.02</td></tr>
+  </tbody>
+</table>
+</div>
 
 </details>
 
@@ -190,22 +245,36 @@ These tables retain their original settings. The author responses used the metho
 
 On a 1,000-query MCQA sample, the authors froze each method's retrieved evidence and prompt and varied the generator. Entries report Hit@1.
 
-| Method | GPT-5.1 | GPT-4o-mini | GLM-4-Flash | Gemini-2.5 | Qwen-3 |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| NaiveRAG | 15.0% | 15.5% | 14.5% | 15.1% | 14.5% |
-| GraphRAG | 35.6% | 36.3% | 33.2% | 34.7% | 33.8% |
-| LightRAG | 25.2% | 26.8% | 25.7% | 24.5% | 25.0% |
-| SgM-RAG | 77.1% | 76.2% | 75.9% | 76.6% | 75.3% |
+<div align="center">
+<table align="center">
+  <thead>
+    <tr><th align="left">Method</th><th align="center">GPT-5.1</th><th align="center">GPT-4o-mini</th><th align="center">GLM-4-Flash</th><th align="center">Gemini-2.5</th><th align="center">Qwen-3</th></tr>
+  </thead>
+  <tbody>
+    <tr><td align="left">NaiveRAG</td><td align="center">15.0%</td><td align="center">15.5%</td><td align="center">14.5%</td><td align="center">15.1%</td><td align="center">14.5%</td></tr>
+    <tr><td align="left">GraphRAG</td><td align="center">35.6%</td><td align="center">36.3%</td><td align="center">33.2%</td><td align="center">34.7%</td><td align="center">33.8%</td></tr>
+    <tr><td align="left">LightRAG</td><td align="center">25.2%</td><td align="center">26.8%</td><td align="center">25.7%</td><td align="center">24.5%</td><td align="center">25.0%</td></tr>
+    <tr><td align="left">SgM-RAG</td><td align="center">77.1%</td><td align="center">76.2%</td><td align="center">75.9%</td><td align="center">76.6%</td><td align="center">75.3%</td></tr>
+  </tbody>
+</table>
+</div>
 
 On the same sample with GPT-5.1, the authors varied the retrieval budget for top-k systems. Entries report Hit@1.
 
-| Method | k=1 | k=3 | k=5 | k=10 |
-| --- | ---: | ---: | ---: | ---: |
-| NaiveRAG | 10.2% | 13.2% | 15.0% | 15.4% |
-| RAPTOR | 10.1% | 10.5% | 10.5% | 10.7% |
-| GraphRAG | 31.6% | 34.9% | 35.6% | 35.8% |
-| KAG | 30.1% | 32.1% | 33.4% | 34.1% |
-| LightRAG | 24.9% | 25.3% | 25.2% | 25.7% |
+<div align="center">
+<table align="center">
+  <thead>
+    <tr><th align="left">Method</th><th align="center">k=1</th><th align="center">k=3</th><th align="center">k=5</th><th align="center">k=10</th></tr>
+  </thead>
+  <tbody>
+    <tr><td align="left">NaiveRAG</td><td align="center">10.2%</td><td align="center">13.2%</td><td align="center">15.0%</td><td align="center">15.4%</td></tr>
+    <tr><td align="left">RAPTOR</td><td align="center">10.1%</td><td align="center">10.5%</td><td align="center">10.5%</td><td align="center">10.7%</td></tr>
+    <tr><td align="left">GraphRAG</td><td align="center">31.6%</td><td align="center">34.9%</td><td align="center">35.6%</td><td align="center">35.8%</td></tr>
+    <tr><td align="left">KAG</td><td align="center">30.1%</td><td align="center">32.1%</td><td align="center">33.4%</td><td align="center">34.1%</td></tr>
+    <tr><td align="left">LightRAG</td><td align="center">24.9%</td><td align="center">25.3%</td><td align="center">25.2%</td><td align="center">25.7%</td></tr>
+  </tbody>
+</table>
+</div>
 
 </details>
 
@@ -214,13 +283,20 @@ On the same sample with GPT-5.1, the authors varied the retrieval budget for top
 
 On a 1,000-query sample, the authors applied graph-structure perturbations at three graph edit distances (GED). The table reports Hit@1 in the resulting conditions. The comparison measures robustness under perturbation.
 
-| Method | GED 1 | GED 2 | GED 3 |
-| --- | ---: | ---: | ---: |
-| GraphRAG | 25.9% | 23.6% | 23.2% |
-| LightRAG | 15.2% | 14.0% | 13.3% |
-| SubgraphRAG | 33.1% | 31.9% | 31.6% |
-| HyperGraphRAG | 29.1% | 27.5% | 26.3% |
-| SgM-RAG | 80.0% | 79.2% | 43.3% |
+<div align="center">
+<table align="center">
+  <thead>
+    <tr><th align="left">Method</th><th align="center">GED 1</th><th align="center">GED 2</th><th align="center">GED 3</th></tr>
+  </thead>
+  <tbody>
+    <tr><td align="left">GraphRAG</td><td align="center">25.9%</td><td align="center">23.6%</td><td align="center">23.2%</td></tr>
+    <tr><td align="left">LightRAG</td><td align="center">15.2%</td><td align="center">14.0%</td><td align="center">13.3%</td></tr>
+    <tr><td align="left">SubgraphRAG</td><td align="center">33.1%</td><td align="center">31.9%</td><td align="center">31.6%</td></tr>
+    <tr><td align="left">HyperGraphRAG</td><td align="center">29.1%</td><td align="center">27.5%</td><td align="center">26.3%</td></tr>
+    <tr><td align="left">SgM-RAG</td><td align="center">80.0%</td><td align="center">79.2%</td><td align="center">43.3%</td></tr>
+  </tbody>
+</table>
+</div>
 
 </details>
 
@@ -229,14 +305,21 @@ On a 1,000-query sample, the authors applied graph-structure perturbations at th
 
 The author response reported Hit@1 on the following five low-frequency domains. Counts in parentheses are from that analysis.
 
-| Method | Cooking (129) | Biology (161) | Art (223) | Music (285) | Law (307) |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| NaiveRAG | 14.4% | 15.1% | 14.8% | 14.3% | 15.1% |
-| RAPTOR | 12.5% | 12.2% | 10.8% | 13.1% | 11.6% |
-| GraphRAG | 20.0% | 19.2% | 19.1% | 18.8% | 17.9% |
-| KAG | 26.9% | 26.0% | 29.4% | 29.8% | 27.5% |
-| LightRAG | 21.8% | 18.4% | 24.3% | 19.3% | 21.6% |
-| SgM-RAG | 63.1% | 64.9% | 64.0% | 62.7% | 64.5% |
+<div align="center">
+<table align="center">
+  <thead>
+    <tr><th align="left">Method</th><th align="center">Cooking (129)</th><th align="center">Biology (161)</th><th align="center">Art (223)</th><th align="center">Music (285)</th><th align="center">Law (307)</th></tr>
+  </thead>
+  <tbody>
+    <tr><td align="left">NaiveRAG</td><td align="center">14.4%</td><td align="center">15.1%</td><td align="center">14.8%</td><td align="center">14.3%</td><td align="center">15.1%</td></tr>
+    <tr><td align="left">RAPTOR</td><td align="center">12.5%</td><td align="center">12.2%</td><td align="center">10.8%</td><td align="center">13.1%</td><td align="center">11.6%</td></tr>
+    <tr><td align="left">GraphRAG</td><td align="center">20.0%</td><td align="center">19.2%</td><td align="center">19.1%</td><td align="center">18.8%</td><td align="center">17.9%</td></tr>
+    <tr><td align="left">KAG</td><td align="center">26.9%</td><td align="center">26.0%</td><td align="center">29.4%</td><td align="center">29.8%</td><td align="center">27.5%</td></tr>
+    <tr><td align="left">LightRAG</td><td align="center">21.8%</td><td align="center">18.4%</td><td align="center">24.3%</td><td align="center">19.3%</td><td align="center">21.6%</td></tr>
+    <tr><td align="left">SgM-RAG</td><td align="center">63.1%</td><td align="center">64.9%</td><td align="center">64.0%</td><td align="center">62.7%</td><td align="center">64.5%</td></tr>
+  </tbody>
+</table>
+</div>
 
 </details>
 
@@ -245,35 +328,56 @@ The author response reported Hit@1 on the following five low-frequency domains. 
 
 The author response's online times cover query parsing, retrieval, any subgraph assembly, and answer generation. The values reflect that run's environment.
 
-| Method | 4C (s) | 5C (s) | 6C (s) |
-| --- | ---: | ---: | ---: |
-| NaiveRAG | 10.56 | 10.59 | 10.41 |
-| RAPTOR | 4.20 | 4.18 | 4.52 |
-| GraphRAG | 16.95 | 17.77 | 17.65 |
-| LightRAG | 8.94 | 9.48 | 9.56 |
-| SubgraphRAG | 17.42 | 17.95 | 18.21 |
-| HyperGraphRAG | 17.93 | 18.10 | 18.54 |
-| LinearRAG | 7.36 | 7.74 | 7.92 |
-| DyPRAG | 11.86 | 11.34 | 11.71 |
-| KAG | 13.15 | 13.92 | 14.38 |
-| SgM-RAG | 10.31 | 11.00 | 10.99 |
+<div align="center">
+<table align="center">
+  <thead>
+    <tr><th align="left">Method</th><th align="center">4C (s)</th><th align="center">5C (s)</th><th align="center">6C (s)</th></tr>
+  </thead>
+  <tbody>
+    <tr><td align="left">NaiveRAG</td><td align="center">10.56</td><td align="center">10.59</td><td align="center">10.41</td></tr>
+    <tr><td align="left">RAPTOR</td><td align="center">4.20</td><td align="center">4.18</td><td align="center">4.52</td></tr>
+    <tr><td align="left">GraphRAG</td><td align="center">16.95</td><td align="center">17.77</td><td align="center">17.65</td></tr>
+    <tr><td align="left">LightRAG</td><td align="center">8.94</td><td align="center">9.48</td><td align="center">9.56</td></tr>
+    <tr><td align="left">SubgraphRAG</td><td align="center">17.42</td><td align="center">17.95</td><td align="center">18.21</td></tr>
+    <tr><td align="left">HyperGraphRAG</td><td align="center">17.93</td><td align="center">18.10</td><td align="center">18.54</td></tr>
+    <tr><td align="left">LinearRAG</td><td align="center">7.36</td><td align="center">7.74</td><td align="center">7.92</td></tr>
+    <tr><td align="left">DyPRAG</td><td align="center">11.86</td><td align="center">11.34</td><td align="center">11.71</td></tr>
+    <tr><td align="left">KAG</td><td align="center">13.15</td><td align="center">13.92</td><td align="center">14.38</td></tr>
+    <tr><td align="left">SgM-RAG</td><td align="center">10.31</td><td align="center">11.00</td><td align="center">10.99</td></tr>
+  </tbody>
+</table>
+</div>
 
 The corresponding offline indexing measurements are in hours.
 
-| Source | GraphRAG | LightRAG | SgM-RAG |
-| --- | ---: | ---: | ---: |
-| FB | 10 | 13 | 14 |
-| UltraDomain | 21 | 23 | 28 |
-| CM | 8 | 10 | 11 |
+<div align="center">
+<table align="center">
+  <thead>
+    <tr><th align="left">Source</th><th align="center">GraphRAG</th><th align="center">LightRAG</th><th align="center">SgM-RAG</th></tr>
+  </thead>
+  <tbody>
+    <tr><td align="left">FB</td><td align="center">10</td><td align="center">13</td><td align="center">14</td></tr>
+    <tr><td align="left">UltraDomain</td><td align="center">21</td><td align="center">23</td><td align="center">28</td></tr>
+    <tr><td align="left">CM</td><td align="center">8</td><td align="center">10</td><td align="center">11</td></tr>
+  </tbody>
+</table>
+</div>
 
 The author response also evaluated Natural Questions using its own external-task setup. This comparison concerns behavior outside MCQA.
 
-| Method | Hit@1 |
-| --- | ---: |
-| NaiveRAG | 79.51% |
-| GraphRAG | 85.92% |
-| LightRAG | 88.41% |
-| SgM-RAG | 89.33% |
+<div align="center">
+<table align="center">
+  <thead>
+    <tr><th align="left">Method</th><th align="center">Hit@1</th></tr>
+  </thead>
+  <tbody>
+    <tr><td align="left">NaiveRAG</td><td align="center">79.51%</td></tr>
+    <tr><td align="left">GraphRAG</td><td align="center">85.92%</td></tr>
+    <tr><td align="left">LightRAG</td><td align="center">88.41%</td></tr>
+    <tr><td align="left">SgM-RAG</td><td align="center">89.33%</td></tr>
+  </tbody>
+</table>
+</div>
 
 </details>
 
